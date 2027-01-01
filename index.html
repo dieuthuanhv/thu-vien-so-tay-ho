@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cổng Thư viện số Trường Tiểu học Tây Hồ – kết nối bạn đọc với sách, hoạt động và tài nguyên học tập.">
+  <meta name="theme-color" content="#176b45">
+  <title>Thư viện số | Trường Tiểu học Tây Hồ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="Trang chủ Thư viện số Tây Hồ">
+        <span class="brand-mark" aria-hidden="true">▤</span>
+        <span class="brand-copy"><strong>THƯ VIỆN SỐ</strong><small>TRƯỜNG TIỂU HỌC TÂY HỒ</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">☰ <span class="sr-only">Mở menu</span></button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Điều hướng chính">
+        <a href="#home">Trang chủ</a><a href="#catalog">Tra cứu sách</a><a href="#introductions">Giới thiệu sách</a><a href="#media">Video thư viện</a><a href="#activities">Tin tức – Hoạt động</a><a href="#reading">Góc đọc</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow">KHÔNG GIAN TRI THỨC MỞ</span>
+          <h1>Mỗi cuốn sách<br><em>mở một chân trời.</em></h1>
+          <p>Khám phá sách, theo dõi hoạt động thư viện và tìm những tài nguyên học tập dành cho thầy cô, cha mẹ và học sinh Trường Tiểu học Tây Hồ.</p>
+          <a class="button button-light" href="#catalog">Khám phá kho sách <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><span>TRI THỨC<br>VÀ ƯỚC MƠ</span></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div></div>
+      </div>
+      <div class="hero-bottom"><span>ĐỌC MỖI NGÀY</span><span>HỌC ĐIỀU MỚI</span><span>LỚN LÊN CÙNG SÁCH</span></div>
+    </section>
+
+    <section class="quick-search section-wrap" aria-labelledby="search-title">
+      <div><span class="eyebrow">BẮT ĐẦU TỪ ĐÂY</span><h2 id="search-title">Bạn đang tìm cuốn sách nào?</h2></div>
+      <form id="catalog-search" class="search-form" role="search">
+        <label class="sr-only" for="search-input">Nhập tên sách, tác giả hoặc chủ đề</label>
+        <input id="search-input" type="search" placeholder="Tên sách, tác giả hoặc chủ đề…" autocomplete="off">
+        <button class="button button-primary" type="submit">Tìm sách</button>
+      </form>
+      <p class="search-note" id="search-status" aria-live="polite">Danh mục sách sẽ được cập nhật từ dữ liệu thư viện đã kiểm tra.</p>
+    </section>
+
+    <section class="section-wrap section-block" id="catalog">
+      <div class="section-heading"><div><span class="eyebrow">KHÁM PHÁ TRI THỨC</span><h2>Tra cứu sách</h2><p>Tìm theo nhan đề, tác giả hoặc chủ đề.</p></div><span class="section-index">01 / SÁCH</span></div>
+      <div id="book-results" class="empty-state"><span class="empty-icon">▤</span><h3>Danh mục đang được chuẩn bị</h3><p>Thư viện sẽ bổ sung dữ liệu thư mục đã đối chiếu. Hiện chưa hiển thị sách mẫu để tránh nhầm với sách có thật trong kho.</p></div>
+    </section>
+
+    <section class="feature-band" id="introductions">
+      <div class="section-wrap feature-grid"><div><span class="eyebrow">MỖI TUẦN MỘT CUỐN SÁCH HAY</span><h2>Gặp gỡ những<br>trang sách thú vị.</h2><p>Các bài giới thiệu sách sẽ giúp bạn đọc biết thêm về nội dung, tác giả và những điều đáng khám phá trong từng cuốn sách.</p><span class="coming-label">NỘI DUNG SẼ ĐƯỢC CẬP NHẬT</span></div><div class="feature-illustration" aria-hidden="true"><div class="open-book"><i></i><i></i></div><span class="spark spark-a">✳</span><span class="spark spark-b">✦</span></div></div>
+    </section>
+
+    <section class="section-wrap section-block" id="media">
+      <div class="section-heading"><div><span class="eyebrow">XEM – NGHE – KHÁM PHÁ</span><h2>Video thư viện</h2><p>Những câu chuyện qua hình ảnh và lời kể.</p></div><span class="section-index">02 / VIDEO</span></div>
+      <div class="simple-placeholder"><span class="placeholder-icon">▶</span><div><h3>Không gian video đang được xây dựng</h3><p>Video sẽ được đăng sau khi thư viện chọn lọc và kiểm tra quyền sử dụng.</p></div></div>
+    </section>
+
+    <section class="activity-section section-block" id="activities">
+      <div class="section-wrap">
+        <div class="section-heading"><div><span class="eyebrow">NHỊP SỐNG THƯ VIỆN</span><h2>Tin tức – Hoạt động</h2><p>Cập nhật các hoạt động đọc và học tập của nhà trường.</p></div><span class="section-index">03 / HOẠT ĐỘNG</span></div>
+        <div class="simple-placeholder"><span class="placeholder-icon">✳</span><div><h3>Bản tin thư viện sẽ sớm có mặt</h3><p>Nội dung truyền thông được tổ chức thống nhất trên toàn trường.</p></div></div>
+      </div>
+    </section>
+
+    <section class="reading-section section-block" id="reading">
+      <div class="section-wrap reading-card"><div><span class="eyebrow">DÀNH CHO BẠN ĐỌC</span><h2>Góc đọc trực tuyến</h2><p>Tập hợp tài liệu đọc và học tập được thư viện lựa chọn, có căn cứ về quyền sử dụng và chia sẻ.</p></div><div class="reading-symbol" aria-hidden="true">❝</div><span class="coming-label">ĐANG CHUẨN BỊ TÀI NGUYÊN</span></div>
+    </section>
+
+    <section class="about-strip section-wrap" id="about"><div><span class="eyebrow">VỀ CHÚNG TÔI</span><h2>Thư viện số Trường Tiểu học Tây Hồ</h2></div><p>Một không gian chung để kết nối bạn đọc với sách, hoạt động thư viện và tài nguyên học tập của nhà trường.</p></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-inner"><a class="brand brand-footer" href="#home"><span class="brand-mark">▤</span><span class="brand-copy"><strong>THƯ VIỆN SỐ</strong><small>TRƯỜNG TIỂU HỌC TÂY HỒ</small></span></a><p>Lan tỏa niềm vui đọc sách.</p></div><div class="footer-bottom">© <span id="year"></span> Trường Tiểu học Tây Hồ. Nội dung thuộc phạm vi quản lý của nhà trường.</div></footer>
+</body>
+</html>
