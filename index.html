@@ -92,7 +92,29 @@
         <div class="section-heading"><div><span class="eyebrow">QUY TRÌNH MƯỢN SÁCH</span><h2>Hai cách gửi yêu cầu mượn</h2><p>Học sinh không cần có điện thoại riêng để mượn sách.</p></div><span class="section-index">05 / BẠN ĐỌC</span></div>
         <div id="borrowing-steps" class="steps-grid"></div>
         <div class="help-panel"><div><h3>Em đang ở trường?</h3><p>Hãy báo với giáo viên chủ nhiệm hoặc cán bộ thư viện. Thầy cô sẽ giúp chuyển yêu cầu; em không cần tự nhắn tin hay có điện thoại.</p></div><div><h3>Phụ huynh hoặc giáo viên?</h3><p>Liên hệ qua kênh Zalo thư viện theo hướng dẫn trên website hiện hành. Yêu cầu chỉ được xác nhận sau khi thư viện kiểm tra tình trạng sách.</p></div></div>
-        <p class="content-note">Chức năng gửi yêu cầu trực tuyến trên phiên bản mới chưa được bật. Không nhập thông tin học sinh vào biểu mẫu thử nghiệm.</p>
+        <div class="request-panel">
+          <div class="request-copy">
+            <span class="eyebrow">DÀNH CHO PHỤ HUYNH VÀ GIÁO VIÊN</span>
+            <h3>Gửi yêu cầu mượn sách</h3>
+            <p>Biểu mẫu chỉ soạn tin nhắn trên thiết bị, không lưu dữ liệu. Sau khi soạn, người gửi mở Zalo và chủ động gửi để thư viện xác nhận tình trạng sách.</p>
+          </div>
+          <form id="borrow-request" class="request-form">
+            <label>Tên học sinh<input name="student" autocomplete="off" placeholder="Ví dụ: Nguyễn An" required></label>
+            <label>Lớp<input name="className" autocomplete="off" placeholder="Ví dụ: 3A" required></label>
+            <label class="field-wide">Tên sách muốn mượn<input name="book" autocomplete="off" placeholder="Ghi tên sách muốn mượn" required></label>
+            <label class="field-wide">Lời nhắn thêm (không bắt buộc)<textarea name="note" rows="2" placeholder="Nội dung cần thư viện lưu ý"></textarea></label>
+            <div class="request-actions field-wide">
+              <button class="button button-primary" type="submit">Soạn yêu cầu</button>
+              <button class="button button-outline" id="copy-request" type="button" disabled>Sao chép tin nhắn</button>
+            </div>
+            <p class="request-status field-wide" id="request-status" aria-live="polite">Thông tin chỉ được dùng để tạo nội dung tin nhắn trên thiết bị này.</p>
+            <textarea class="request-output field-wide" id="request-output" rows="5" readonly hidden aria-label="Tin nhắn đã soạn"></textarea>
+          </form>
+          <div class="zalo-panel">
+            <div><h4>Gửi qua Zalo thư viện</h4><p>Phụ huynh hoặc giáo viên quét mã QR để mở liên hệ. Tin nhắn chỉ được xem là yêu cầu sau khi thư viện xác nhận.</p></div>
+            <img src="https://imaginative-medovik-a49f59.netlify.app/zalo-qr.png" alt="Mã QR Zalo do Trường Tiểu học Tây Hồ cung cấp" loading="lazy">
+          </div>
+        </div>
       </div>
     </section>
 
