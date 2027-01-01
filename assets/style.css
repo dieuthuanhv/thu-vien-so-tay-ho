@@ -31,6 +31,6 @@
 .book-result h3{font-size:14px;margin:0 0 7px}
 .book-meta,.book-description{font-size:11px;color:var(--muted);margin:0}
 .book-description{margin-top:10px}
-.borrrowing-section{background:#f4f7f0}
+.borrowing-section{background:#f4f7f0}
 .about-section{background:#f4f7f0}
 @media(max-width:760px){.welcome-strip{grid-template-columns:1fr;gap:9px;padding-top:29px}.activity-grid,.resource-grid,.steps-grid,.location-grid,.book-grid{grid-template-columns:1fr}.help-panel{grid-template-columns:1fr}.resource-card{min-height:0}}
