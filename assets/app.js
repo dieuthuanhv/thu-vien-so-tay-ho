@@ -1,8 +1,6 @@
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
-  const menuButton = $(".menu-toggle");
-  const nav = $("#primary-nav");
-
+  const menuButton = $(".menu-toggle"), nav = $("#primary-nav");
   if (menuButton && nav) {
     menuButton.addEventListener("click", () => {
       const expanded = menuButton.getAttribute("aria-expanded") === "true";
@@ -10,198 +8,115 @@
       nav.classList.toggle("is-open", !expanded);
     });
     nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-      nav.classList.remove("is-open");
-      menuButton.setAttribute("aria-expanded", "false");
+      nav.classList.remove("is-open"); menuButton.setAttribute("aria-expanded", "false");
     }));
   }
-
-  const year = $("#year");
-  if (year) year.textContent = new Date().getFullYear();
-
-  const make = (tag, className, text) => {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text !== undefined) element.textContent = text;
-    return element;
-  };
-
-  async function loadJSON(path) {
-    const response = await fetch(path);
-    if (!response.ok) throw new Error("Không tải được " + path);
-    return response.json();
-  }
-
-  async function loadSiteContent() {
-    try {
-      const content = await loadJSON("data/site-content.json");
-      if ($("#hero-intro")) $("#hero-intro").textContent = content.intro || "";
-      if ($("#hero-tagline")) $("#hero-tagline").textContent = content.tagline || "";
-      if ($("#footer-slogan")) $("#footer-slogan").textContent = content.slogan || "";
-      renderList("#activity-list", content.activities, "activity-card", "icon");
-      renderList("#resource-list", content.resources, "resource-card");
-      renderList("#borrowing-steps", content.borrowing, "step-card", null, true);
-      renderList("#location-list", content.locations, "location-card");
-      renderCategoryFilters(content.categories || []);
-    } catch (error) {
-      console.error(error);
-      ["#activity-list", "#resource-list", "#borrowing-steps", "#location-list"].forEach(selector => {
-        const target = $(selector);
-        if (target) target.textContent = "Nội dung đang được cập nhật.";
-      });
-    }
-  }
-
-  function renderList(selector, items, cardClass, iconField, numbered = false) {
-    const target = $(selector);
-    if (!target) return;
-    target.replaceChildren();
-    (items || []).forEach((item, index) => {
-      const card = make("article", cardClass);
-      if (numbered) card.append(make("span", "step-number", String(index + 1).padStart(2, "0")));
-      else if (iconField && item[iconField]) card.append(make("span", "activity-icon", item[iconField]));
-      const title = make("h3", "", item.title || "");
-      const description = make("p", "", item.description || item.address || "");
-      card.append(title, description);
-      if (item.url) {
-        const link = make("a", "resource-link", "Mở tài nguyên ↗");
-        link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        card.append(link);
-      }
-      if (item.note) card.append(make("small", "resource-note", item.note));
-      target.append(card);
-    });
-  }
-
-  function renderCategoryFilters(categories) {
-    const target = $("#category-filters");
-    if (!target) return;
-    target.replaceChildren();
-    const all = ["Tất cả", ...categories];
-    all.forEach((category, index) => {
-      const button = make("button", "filter-chip" + (index === 0 ? " is-active" : ""), category);
-      button.type = "button";
-      button.dataset.category = index === 0 ? "" : category;
-      button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
-      button.addEventListener("click", () => {
-        target.querySelectorAll("button").forEach(chip => {
-          const active = chip === button;
-          chip.classList.toggle("is-active", active);
-          chip.setAttribute("aria-pressed", String(active));
-        });
-        activeCategory = button.dataset.category;
-        searchCatalog();
-      });
+  const year=$("#year"); if(year) year.textContent=new Date().getFullYear();
+  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
+  const safeUrl=value=>{try{const u=new URL(String(value||""),location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch(_){return "";}};
+  const apiUrl=String(window.TAYHO_DATA_API||"").trim();
+  let books=[],videos=[],activities=[],activeCategory="",activeGrade="";
+  const status=$("#search-status"),results=$("#book-results"),input=$("#search-input");
+  function renderFilters(selector, values, current, setter){
+    const target=$(selector);if(!target)return;target.replaceChildren();
+    ["Tất cả",...values].forEach((value,i)=>{
+      const button=make("button","filter-chip"+((i===0&&!current)||(i>0&&value===current)?" is-active":""),value);
+      button.type="button";button.setAttribute("aria-pressed",String(i===0?!current:value===current));
+      button.addEventListener("click",()=>{setter(i===0?"":value);searchBooks();renderFilters(selector,values,i===0?"":value,setter);});
       target.append(button);
     });
   }
-
-  let catalog = [];
-  let activeCategory = "";
-  const form = $("#catalog-search");
-  const input = $("#search-input");
-  const status = $("#search-status");
-  const results = $("#book-results");
-
-  const normalize = value => String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d").replace(/Đ/g, "D")
-    .toLocaleLowerCase("vi").trim();
-
-  function renderBooks(books, hasQuery) {
-    if (!results) return;
-    results.replaceChildren();
-    if (!books.length) {
-      results.className = "empty-state";
-      results.append(
-        make("span", "empty-icon", "▤"),
-        make("h3", "", hasQuery ? "Chưa tìm thấy sách phù hợp" : "Danh mục sách đang được cập nhật"),
-        make("p", "", hasQuery
-          ? "Thư viện chưa có dữ liệu phù hợp với từ khóa hoặc bộ lọc này. Em có thể hỏi giáo viên hoặc cán bộ thư viện."
-          : "Danh mục sẽ được bổ sung khi dữ liệu thư mục được đối chiếu. Không hiển thị sách minh họa như sách có thật.")
-      );
-      return;
-    }
-    results.className = "book-grid";
-    books.forEach(book => {
-      const card = make("article", "book-result");
-      const title = make("h3", "", book.title || "Chưa có nhan đề");
-      const meta = make("p", "book-meta", [book.author, book.category, book.grade].filter(Boolean).join(" · "));
-      card.append(title, meta);
-      if (book.description) card.append(make("p", "book-description", book.description));
+  function renderBooks(list,hasFilter){
+    if(!results)return;results.replaceChildren();
+    if(!list.length){results.className="empty-state";results.append(make("span","empty-icon","▤"),make("h3","",hasFilter?"Chưa tìm thấy sách phù hợp":"Danh mục sách đang được cập nhật"),make("p","",hasFilter?"Thử thay đổi từ khóa hoặc bộ lọc lớp, thể loại.":"Thư viện sẽ cập nhật danh mục khi dữ liệu được duyệt công khai."));return;}
+    results.className="book-grid";
+    list.forEach(book=>{
+      const card=make("article","book-result");
+      const imageUrl=safeUrl(book.coverUrl);
+      if(imageUrl){const img=make("img","book-cover");img.src=imageUrl;img.alt="Bìa sách "+(book.title||"");img.loading="lazy";img.onerror=()=>img.remove();card.append(img);}
+      card.append(make("h3","",book.title||"Chưa có nhan đề"),make("p","book-meta",[book.author,book.category,book.grade?("Lớp "+book.grade):""].filter(Boolean).join(" · ")));
+      if(book.description)card.append(make("p","book-description",book.description));
       results.append(card);
     });
   }
-
-  function searchCatalog() {
-    const term = normalize(input?.value || "");
-    const matches = catalog.filter(book => {
-      const text = normalize([book.title, book.author, book.category, book.grade, book.subject].filter(Boolean).join(" "));
-      return (!term || text.includes(term)) && (!activeCategory || book.category === activeCategory);
+  function searchBooks(){
+    const term=normalize(input?.value||"");
+    const found=books.filter(b=>{
+      const hay=normalize([b.title,b.author,b.category,b.grade,b.description].join(" "));
+      return (!term||hay.includes(term))&&(!activeCategory||b.category===activeCategory)&&(!activeGrade||String(b.grade).split(/[;,–-]/).some(g=>g.trim()===activeGrade));
     });
-    renderBooks(matches, Boolean(term || activeCategory));
-    if (status) {
-      if (!catalog.length) status.textContent = "Danh mục sách chưa được nhập. Thư viện sẽ cập nhật sau khi đối chiếu dữ liệu.";
-      else if (term || activeCategory) status.textContent = "Tìm thấy " + matches.length + " kết quả.";
-      else status.textContent = "Đang hiển thị " + matches.length + " đầu sách.";
+    renderBooks(found,Boolean(term||activeCategory||activeGrade));
+    if(status)status.textContent=books.length?(term||activeCategory||activeGrade?("Tìm thấy "+found.length+" kết quả."):"Đang hiển thị "+found.length+" đầu sách."):"Danh mục sách chưa có dữ liệu công khai.";
+  }
+  const searchForm=$("#catalog-search");if(searchForm)searchForm.addEventListener("submit",e=>{e.preventDefault();searchBooks();});
+  function renderVideos(){
+    const target=$("#video-results");if(!target)return;target.replaceChildren();
+    if(!videos.length){target.append(make("div","simple-placeholder","Video thư viện sẽ được cập nhật sau khi kết nối nguồn dữ liệu."));return;}
+    videos.forEach(v=>{
+      const card=make("article","video-card");const title=make("h3","",v.title||"Video thư viện");
+      const meta=make("p","book-meta",v.category||"");card.append(title,meta);
+      if(v.description)card.append(make("p","book-description",v.description));
+      const url=safeUrl(v.url);
+      if(url){const link=make("a","text-link","Xem video ↗");link.href=url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+      target.append(card);
+    });
+  }
+  function renderActivities(){
+    const target=$("#activity-list");if(!target)return;target.replaceChildren();
+    if(!activities.length){target.append(make("p","content-note","Chưa có hoạt động được công khai."));return;}
+    activities.forEach(a=>{
+      const card=make("article","activity-card");
+      if(a.date)card.append(make("p","activity-date",a.date));
+      card.append(make("h3","",a.title||"Hoạt động thư viện"));
+      if(a.description)card.append(make("p","",a.description));
+      const imageUrl=safeUrl(a.imageUrl);
+      // Chỉ hiển thị URL ảnh thực sự; không coi liên kết tài liệu/trang web là ảnh.
+      if(imageUrl&&/\.(png|jpe?g|webp|gif)(\?|$)/i.test(imageUrl)){
+        const img=make("img","activity-image");img.src=imageUrl;img.alt=a.imageCaption||a.title||"Ảnh hoạt động";img.loading="lazy";img.onerror=()=>img.remove();card.append(img);
+      }
+      if(a.imageCaption)card.append(make("small","resource-note",a.imageCaption));
+      target.append(card);
+    });
+  }
+  async function loadSiteContent(){
+    try{
+      const response=await fetch("data/site-content.json");if(!response.ok)throw new Error("site content");
+      const c=await response.json();
+      if($("#hero-intro"))$("#hero-intro").textContent=c.intro||"";
+      if($("#hero-tagline"))$("#hero-tagline").textContent=c.tagline||"";
+      if($("#footer-slogan"))$("#footer-slogan").textContent=c.slogan||"";
+      renderSimpleList("#resource-list",c.resources,"resource-card");
+      renderSimpleList("#borrowing-steps",c.borrowing,"step-card",true);
+      renderSimpleList("#location-list",c.locations,"location-card");
+    }catch(e){console.error(e);}
+  }
+  function renderSimpleList(selector,items,cls,numbered=false){
+    const target=$(selector);if(!target)return;target.replaceChildren();
+    (items||[]).forEach((item,i)=>{const card=make("article",cls);if(numbered)card.append(make("span","step-number",String(i+1).padStart(2,"0")));card.append(make("h3","",item.title||""));card.append(make("p","",item.description||item.address||""));if(item.url){const a=make("a","resource-link","Mở tài nguyên ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}target.append(card);});
+  }
+  async function loadLibraryData(){
+    if(!apiUrl){if(status)status.textContent="Danh mục sẽ hiển thị sau khi cấu hình kết nối Google Sheets.";renderVideos();renderActivities();return;}
+    try{
+      const response=await fetch(apiUrl,{method:"GET",cache:"no-store",redirect:"follow"});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const data=await response.json();if(data.error)throw new Error(data.message||"API error");
+      if(!Array.isArray(data.books)||!Array.isArray(data.videos)||!Array.isArray(data.activities))throw new Error("Cấu trúc dữ liệu API không hợp lệ");
+      books=data.books;videos=data.videos;activities=data.activities;
+      renderFilters("#category-filters",[...new Set(books.map(b=>b.category).filter(Boolean))].sort(),"",v=>activeCategory=v);
+      renderFilters("#grade-filters",["1","2","3","4","5"],"",v=>activeGrade=v);
+      searchBooks();renderVideos();renderActivities();
+    }catch(error){
+      console.error(error);
+      if(status)status.textContent="Chưa tải được dữ liệu thư viện. Dữ liệu cũ không bị ghi đè; vui lòng thử lại sau.";
+      if(results){results.className="empty-state";results.replaceChildren(make("h3","","Chưa kết nối được danh mục"),make("p","","Thư viện đang kiểm tra kết nối dữ liệu. Vui lòng thử lại sau."));}
+      renderVideos();renderActivities();
     }
   }
-
-  if (form) form.addEventListener("submit", event => {
-    event.preventDefault();
-    searchCatalog();
-  });
-
-  const requestForm = $("#borrow-request");
-  const requestOutput = $("#request-output");
-  const copyRequest = $("#copy-request");
-  const requestStatus = $("#request-status");
-  if (requestForm && requestOutput && copyRequest) {
-    requestForm.addEventListener("submit", event => {
-      event.preventDefault();
-      const formData = new FormData(requestForm);
-      const student = String(formData.get("student") || "").trim();
-      const className = String(formData.get("className") || "").trim();
-      const book = String(formData.get("book") || "").trim();
-      const note = String(formData.get("note") || "").trim();
-      if (!student || !className || !book) {
-        if (requestStatus) requestStatus.textContent = "Vui lòng điền đủ tên học sinh, lớp và tên sách.";
-        return;
-      }
-      const message = [
-        "YÊU CẦU MƯỢN SÁCH – THƯ VIỆN TRƯỜNG TIỂU HỌC TÂY HỒ",
-        "Tên học sinh: " + student,
-        "Lớp: " + className,
-        "Tên sách muốn mượn: " + book,
-        note ? "Lời nhắn: " + note : ""
-      ].filter(Boolean).join("\\n");
-      requestOutput.value = message;
-      requestOutput.hidden = false;
-      copyRequest.disabled = false;
-      if (requestStatus) requestStatus.textContent = "Đã soạn nội dung trên thiết bị. Hãy sao chép và gửi qua Zalo thư viện để được xác nhận.";
-    });
-    copyRequest.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(requestOutput.value);
-        if (requestStatus) requestStatus.textContent = "Đã sao chép. Hãy mở Zalo và gửi nội dung cho thư viện.";
-      } catch (error) {
-        requestOutput.focus();
-        requestOutput.select();
-        if (requestStatus) requestStatus.textContent = "Thiết bị không hỗ trợ sao chép tự động. Hãy chọn và sao chép nội dung trong ô bên dưới.";
-      }
-    });
+  const requestForm=$("#borrow-request"),requestOutput=$("#request-output"),copyRequest=$("#copy-request"),requestStatus=$("#request-status");
+  if(requestForm&&requestOutput&&copyRequest){
+    requestForm.addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(requestForm);const student=String(fd.get("student")||"").trim(),className=String(fd.get("className")||"").trim(),book=String(fd.get("book")||"").trim(),note=String(fd.get("note")||"").trim();if(!student||!className||!book){if(requestStatus)requestStatus.textContent="Vui lòng điền đủ tên học sinh, lớp và tên sách.";return;}requestOutput.value=["YÊU CẦU MƯỢN SÁCH – THƯ VIỆN TRƯỜNG TIỂU HỌC TÂY HỒ","Tên học sinh: "+student,"Lớp: "+className,"Tên sách muốn mượn: "+book,note?"Lời nhắn: "+note:""].filter(Boolean).join("\n");requestOutput.hidden=false;copyRequest.disabled=false;if(requestStatus)requestStatus.textContent="Đã soạn nội dung trên thiết bị. Hãy sao chép và gửi qua kênh thư viện để được xác nhận.";});
+    copyRequest.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(requestOutput.value);if(requestStatus)requestStatus.textContent="Đã sao chép. Hãy gửi nội dung cho thư viện.";}catch(e){requestOutput.focus();requestOutput.select();if(requestStatus)requestStatus.textContent="Hãy chọn và sao chép nội dung trong ô bên dưới."; }});
   }
-
-  loadSiteContent();
-  loadJSON("data/catalog.json")
-    .then(data => {
-      catalog = Array.isArray(data.books) ? data.books : [];
-      searchCatalog();
-    })
-    .catch(error => {
-      console.error(error);
-      if (status) status.textContent = "Chưa tải được danh mục. Vui lòng thử lại sau.";
-    });
+  loadSiteContent();loadLibraryData();
 })();
