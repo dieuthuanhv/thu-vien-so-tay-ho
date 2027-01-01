@@ -1,0 +1,87 @@
+{
+  "school": "Trường Tiểu học Tây Hồ",
+  "title": "Thư viện số Tây Hồ",
+  "slogan": "Mở trang sách – Mở tương lai",
+  "tagline": "Đọc mỗi ngày, lớn lên cùng tri thức.",
+  "intro": "Không gian đọc thân thiện, nơi học sinh và gia đình tìm hiểu sách, theo dõi hoạt động thư viện và khám phá tài nguyên học tập.",
+  "categories": [
+    "Truyện thiếu nhi",
+    "Khoa học",
+    "Kỹ năng sống",
+    "Lịch sử"
+  ],
+  "resources": [
+    {
+      "title": "Sách giáo khoa điện tử – NXBGDVN",
+      "description": "Tra cứu sách theo lớp và môn học trên Hành trang số của Nhà xuất bản Giáo dục Việt Nam.",
+      "url": "https://taphuan.nxbgd.vn/tap-huan?tab=public",
+      "note": "Nguồn chính thức; tài liệu dành cho mục đích dạy và học."
+    },
+    {
+      "title": "Mặt Trời Nhỏ",
+      "description": "Không gian đọc trực tuyến dành cho bạn đọc nhỏ tuổi.",
+      "url": "https://mattroinho.vtv.vn/"
+    },
+    {
+      "title": "Let’s Read",
+      "description": "Truyện tranh và sách đọc trực tuyến cho trẻ em.",
+      "url": "https://www.letsreadasia.org/"
+    },
+    {
+      "title": "Room to Read",
+      "description": "Sách và truyện thiếu nhi trong thư viện đọc trực tuyến.",
+      "url": "https://literacycloud.org/"
+    }
+  ],
+  "activities": [
+    {
+      "title": "Mỗi tuần một cuốn sách",
+      "description": "Học sinh giới thiệu cuốn sách mình yêu thích với lớp và bạn bè.",
+      "icon": "📚"
+    },
+    {
+      "title": "Góc sáng tạo từ sách",
+      "description": "Vẽ tranh, viết cảm nhận hoặc kể lại câu chuyện em vừa đọc.",
+      "icon": "🎨"
+    },
+    {
+      "title": "Ngày hội đọc sách",
+      "description": "Cùng khám phá sách, chia sẻ câu chuyện và tham gia trò chơi đọc vui.",
+      "icon": "🌟"
+    }
+  ],
+  "borrowing": [
+    {
+      "title": "Chọn sách",
+      "description": "Tìm sách trên trang hoặc hỏi tại thư viện."
+    },
+    {
+      "title": "Chọn cách gửi",
+      "description": "Ở trường: báo giáo viên hoặc thư viện. Ở nhà: phụ huynh hoặc giáo viên gửi yêu cầu."
+    },
+    {
+      "title": "Chờ thư viện xác nhận",
+      "description": "Thư viện kiểm tra tình trạng sách và phản hồi cách nhận."
+    },
+    {
+      "title": "Nhận và trả sách",
+      "description": "Nhận sách theo hướng dẫn; trả theo hướng dẫn của thư viện hoặc giáo viên."
+    }
+  ],
+  "locations": [
+    {
+      "title": "Trụ sở chính",
+      "address": "44 Hoàng Văn Thụ, Phường Hải Châu, TP Đà Nẵng"
+    },
+    {
+      "title": "Phân hiệu 1",
+      "address": "122 Trưng Nữ Vương, Phường Hải Châu, TP Đà Nẵng"
+    },
+    {
+      "title": "Phân hiệu 2",
+      "address": "K106/7 Huỳnh Thúc Kháng, Phường Hải Châu, TP Đà Nẵng"
+    }
+  ],
+  "borrowingNote": "Học sinh không cần có điện thoại riêng. Có thể báo giáo viên chủ nhiệm hoặc cán bộ thư viện để được hỗ trợ chuyển yêu cầu.",
+  "requestNote": "Biểu mẫu ở website nguồn chỉ soạn nội dung trên thiết bị, không lưu dữ liệu. Website mới chưa tích hợp gửi yêu cầu trực tuyến; chỉ bật chức năng này khi có kênh tiếp nhận và quy trình bảo vệ dữ liệu được nhà trường xác nhận."
+}
