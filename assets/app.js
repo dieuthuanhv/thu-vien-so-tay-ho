@@ -44,7 +44,13 @@
     const term=normalize(input?.value||"");
     const found=books.filter(b=>{
       const hay=normalize([b.title,b.author,b.category,b.grade,b.description].join(" "));
-      return (!term||hay.includes(term))&&(!activeCategory||b.category===activeCategory)&&(!activeGrade||String(b.grade).split(/[;,–-]/).some(g=>g.trim()===activeGrade));
+      const gradeText=String(b.grade||"").trim();
+      const gradeMatch=!activeGrade||gradeText.split(/[;,]/).some(part=>{
+        const range=part.trim().match(/^(\\d+)\\s*[-–]\\s*(\\d+)$/);
+        if(range){const n=Number(activeGrade);return n>=Number(range[1])&&n<=Number(range[2]);}
+        return part.trim()===activeGrade;
+      });
+      return (!term||hay.includes(term))&&(!activeCategory||b.category===activeCategory)&&gradeMatch;
     });
     renderBooks(found,Boolean(term||activeCategory||activeGrade));
     if(status)status.textContent=books.length?(term||activeCategory||activeGrade?("Tìm thấy "+found.length+" kết quả."):"Đang hiển thị "+found.length+" đầu sách."):"Danh mục sách chưa có dữ liệu công khai.";
@@ -95,12 +101,24 @@
     const target=$(selector);if(!target)return;target.replaceChildren();
     (items||[]).forEach((item,i)=>{const card=make("article",cls);if(numbered)card.append(make("span","step-number",String(i+1).padStart(2,"0")));card.append(make("h3","",item.title||""));card.append(make("p","",item.description||item.address||""));if(item.url){const a=make("a","resource-link","Mở tài nguyên ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}target.append(card);});
   }
+  function loadJsonp(url){
+    return new Promise((resolve,reject)=>{
+      const callbackName="tayhoCallback_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+      const script=document.createElement("script");
+      const separator=url.includes("?")?"&":"?";
+      const cleanup=()=>{delete window[callbackName];script.remove();clearTimeout(timeout);};
+      const timeout=setTimeout(()=>{cleanup();reject(new Error("API timeout"));},15000);
+      window[callbackName]=data=>{cleanup();resolve(data);};
+      script.onerror=()=>{cleanup();reject(new Error("Không tải được API thư viện"));};
+      script.src=url+separator+"callback="+encodeURIComponent(callbackName)+"&t="+Date.now();
+      document.head.append(script);
+    });
+  }
   async function loadLibraryData(){
     if(!apiUrl){if(status)status.textContent="Danh mục sẽ hiển thị sau khi cấu hình kết nối Google Sheets.";renderVideos();renderActivities();return;}
     try{
-      const response=await fetch(apiUrl,{method:"GET",cache:"no-store",redirect:"follow"});
-      if(!response.ok)throw new Error("HTTP "+response.status);
-      const data=await response.json();if(data.error)throw new Error(data.message||"API error");
+      const data=await loadJsonp(apiUrl);
+      if(data.error)throw new Error(data.message||"API error");
       if(!Array.isArray(data.books)||!Array.isArray(data.videos)||!Array.isArray(data.activities))throw new Error("Cấu trúc dữ liệu API không hợp lệ");
       books=data.books;videos=data.videos;activities=data.activities;
       renderFilters("#category-filters",[...new Set(books.map(b=>b.category).filter(Boolean))].sort(),"",v=>activeCategory=v);
