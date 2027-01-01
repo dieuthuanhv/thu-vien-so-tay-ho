@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">\n  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/data-config.js"></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -60,6 +61,8 @@
     <section class="section-wrap section-block" id="catalog">
       <div class="section-heading"><div><span class="eyebrow">KHÁM PHÁ TRI THỨC</span><h2>Tra cứu sách</h2><p>Tìm theo tên sách, tác giả hoặc thể loại.</p></div><span class="section-index">01 / SÁCH</span></div>
       <div id="category-filters" class="category-filters" aria-label="Lọc theo thể loại"></div>
+      <p class="filter-caption">Lọc theo lớp phù hợp</p>
+      <div id="grade-filters" class="category-filters" aria-label="Lọc theo lớp"></div>
       <div id="book-results" class="empty-state"><span class="empty-icon">▤</span><h3>Danh mục sách đang được cập nhật</h3><p>Thư viện sẽ bổ sung dữ liệu đã đối chiếu. Nếu chưa tìm thấy cuốn sách cần đọc, em hãy hỏi giáo viên hoặc cán bộ thư viện.</p></div>
     </section>
 
@@ -69,7 +72,7 @@
 
     <section class="section-wrap section-block" id="media">
       <div class="section-heading"><div><span class="eyebrow">XEM – NGHE – KHÁM PHÁ</span><h2>Video thư viện</h2><p>Những câu chuyện qua hình ảnh và lời kể.</p></div><span class="section-index">02 / VIDEO</span></div>
-      <div class="simple-placeholder"><span class="placeholder-icon">▶</span><div><h3>Nội dung video đang được cập nhật</h3><p>Thư viện sẽ bổ sung video đã được chọn lọc và kiểm tra quyền sử dụng.</p></div></div>
+      <div id="video-results" class="video-grid"><div class="simple-placeholder"><span class="placeholder-icon">▶</span><div><h3>Nội dung video đang được cập nhật</h3><p>Thư viện sẽ bổ sung video đã được chọn lọc và kiểm tra quyền sử dụng.</p></div></div></div>
     </section>
 
     <section class="activity-section section-block" id="activities">
