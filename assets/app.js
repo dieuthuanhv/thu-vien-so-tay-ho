@@ -154,6 +154,46 @@
     searchCatalog();
   });
 
+  const requestForm = $("#borrow-request");
+  const requestOutput = $("#request-output");
+  const copyRequest = $("#copy-request");
+  const requestStatus = $("#request-status");
+  if (requestForm && requestOutput && copyRequest) {
+    requestForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const formData = new FormData(requestForm);
+      const student = String(formData.get("student") || "").trim();
+      const className = String(formData.get("className") || "").trim();
+      const book = String(formData.get("book") || "").trim();
+      const note = String(formData.get("note") || "").trim();
+      if (!student || !className || !book) {
+        if (requestStatus) requestStatus.textContent = "Vui lòng điền đủ tên học sinh, lớp và tên sách.";
+        return;
+      }
+      const message = [
+        "YÊU CẦU MƯỢN SÁCH – THƯ VIỆN TRƯỜNG TIỂU HỌC TÂY HỒ",
+        "Tên học sinh: " + student,
+        "Lớp: " + className,
+        "Tên sách muốn mượn: " + book,
+        note ? "Lời nhắn: " + note : ""
+      ].filter(Boolean).join("\\n");
+      requestOutput.value = message;
+      requestOutput.hidden = false;
+      copyRequest.disabled = false;
+      if (requestStatus) requestStatus.textContent = "Đã soạn nội dung trên thiết bị. Hãy sao chép và gửi qua Zalo thư viện để được xác nhận.";
+    });
+    copyRequest.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(requestOutput.value);
+        if (requestStatus) requestStatus.textContent = "Đã sao chép. Hãy mở Zalo và gửi nội dung cho thư viện.";
+      } catch (error) {
+        requestOutput.focus();
+        requestOutput.select();
+        if (requestStatus) requestStatus.textContent = "Thiết bị không hỗ trợ sao chép tự động. Hãy chọn và sao chép nội dung trong ô bên dưới.";
+      }
+    });
+  }
+
   loadSiteContent();
   loadJSON("data/catalog.json")
     .then(data => {
