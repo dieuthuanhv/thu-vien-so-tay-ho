@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thu-vien-so-tay-ho.netlify.app/sitemap.xml
