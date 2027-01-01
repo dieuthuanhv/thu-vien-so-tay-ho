@@ -1,37 +1,49 @@
 /**
- * API công khai cho Thư viện số Trường Tiểu học Tây Hồ.
- * Chỉ xuất các bản ghi có HienThi = "Có".
- * Không đặt thông tin cá nhân học sinh/phụ huynh trong ba trang tính này.
+ * API JSONP công khai, chỉ đọc dữ liệu đã duyệt trong Google Sheets.
+ * Không đặt thông tin cá nhân học sinh/phụ huynh trong các trang tính công khai.
  */
 const SPREADSHEET_ID = "1vDoHvZX9a0DxnySI-ggzQzKWUGq5FPkatStCsqSyFtg";
 const SHEETS = { books: "Sach", videos: "Video", activities: "HoatDong" };
 const CACHE_SECONDS = 60;
 
-function doGet() {
-  const cache = CacheService.getScriptCache();
-  const cached = cache.get("public-library-v1");
-  if (cached) return json_(JSON.parse(cached));
-
+function doGet(e) {
+  const callback = e && e.parameter ? String(e.parameter.callback || "") : "";
+  if (callback && !/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback)) {
+    return ContentService.createTextOutput("/* invalid callback */")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   try {
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const payload = {
-      schemaVersion: 1,
-      generatedAt: new Date().toISOString(),
-      books: readSheet_(ss, SHEETS.books).filter(isVisible_).map(mapBook_),
-      videos: readSheet_(ss, SHEETS.videos).filter(isVisible_).map(mapVideo_),
-      activities: readSheet_(ss, SHEETS.activities).filter(isVisible_).map(mapActivity_)
-    };
-    const serialized = JSON.stringify(payload);
-    cache.put("public-library-v1", serialized, CACHE_SECONDS);
-    return json_(payload);
+    const cache = CacheService.getScriptCache();
+    const cached = cache.get("public-library-v1");
+    const payload = cached ? JSON.parse(cached) : buildPayload_();
+    if (!cached) cache.put("public-library-v1", JSON.stringify(payload), CACHE_SECONDS);
+    const body = JSON.stringify(payload);
+    if (callback) {
+      return ContentService.createTextOutput(callback + "(" + body + ");")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
-    return json_({ error: true, message: "Không thể đọc dữ liệu thư viện.", detail: String(error) });
+    const failure = { error: true, message: "Không thể đọc dữ liệu thư viện. Vui lòng kiểm tra cấu hình trang tính." };
+    const body = JSON.stringify(failure);
+    if (callback) return ContentService.createTextOutput(callback + "(" + body + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
   }
 }
-
+function buildPayload_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    books: readSheet_(ss, SHEETS.books).filter(isVisible_).map(mapBook_),
+    videos: readSheet_(ss, SHEETS.videos).filter(isVisible_).map(mapVideo_),
+    activities: readSheet_(ss, SHEETS.activities).filter(isVisible_).map(mapActivity_)
+  };
+}
 function readSheet_(ss, name) {
   const sheet = ss.getSheetByName(name);
-  if (!sheet) throw new Error("Không tìm thấy trang tính: " + name);
+  if (!sheet) throw new Error("Missing sheet: " + name);
   const values = sheet.getDataRange().getDisplayValues();
   if (values.length < 2) return [];
   const headers = values[0].map(h => String(h).trim());
@@ -41,7 +53,6 @@ function readSheet_(ss, name) {
     return item;
   });
 }
-
 function isVisible_(row) {
   const value = String(row.HienThi || "").trim().toLocaleLowerCase("vi");
   return ["có", "co", "true", "yes", "1", "hiển thị", "hien thi"].includes(value);
@@ -49,17 +60,23 @@ function isVisible_(row) {
 function mapBook_(r) {
   return { id:r.MaSach||"", title:r.TenSach||"", author:r.TacGiaVaNguoiThamGia||"",
     category:r.TheLoai||"", grade:r.LopPhuHop||"", description:r.GioiThieu||"",
-    coverUrl:r.AnhBia||"", code:r.MaSach||"" };
+    coverUrl:safeImageUrl_(r.AnhBia), code:r.MaSach||"" };
 }
 function mapVideo_(r) {
   return { id:r.MaVideo||"", title:r.TieuDe||"", category:r.NhomVideo||"",
-    url:r.DuongDan||"", relatedBookId:r.MaSachLienQuan||"", description:r.MoTa||"" };
+    url:safeHttpUrl_(r.DuongDan), relatedBookId:r.MaSachLienQuan||"", description:r.MoTa||"" };
 }
 function mapActivity_(r) {
+  const imageUrl = safeImageUrl_(r.DuongDanAnh);
   return { id:r.MaHoatDong||"", date:r.Ngay||"", title:r.TieuDe||"",
-    description:r.MoTa||"", imageUrl:r.DuongDanAnh||"", imageCaption:r.ChuThichAnh||"" };
+    description:r.MoTa||"", imageUrl:imageUrl, imageCaption:imageUrl?(r.ChuThichAnh||""):"" };
 }
-function json_(data) {
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
+function safeHttpUrl_(value) {
+  const valueText = String(value || "").trim();
+  return /^https?:\/\//i.test(valueText) ? valueText : "";
+}
+function safeImageUrl_(value) {
+  const url = safeHttpUrl_(value);
+  if (!url || /th-hungvuong-danang\.violet\.vn/i.test(url)) return "";
+  return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) ? url : "";
 }
