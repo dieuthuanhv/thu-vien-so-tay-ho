@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#176b45">
+  <title>Quản trị thư viện | Tây Hồ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/admin.js" defer></script>
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <a class="admin-back" href="./">← Về trang thư viện</a>
+    <header class="admin-heading"><span class="eyebrow">TRƯỜNG TIỂU HỌC TÂY HỒ</span><h1>Quản trị nội dung thư viện</h1><p>Đăng nhập bằng tài khoản được nhà trường cấp. Nội dung chỉ xuất hiện công khai sau khi được xuất bản.</p></header>
+    <section id="setup-warning" class="admin-alert" hidden></section>
+    <section id="login-panel" class="admin-panel">
+      <h2>Đăng nhập</h2>
+      <form id="login-form" class="admin-form">
+        <label>Email công vụ<input name="email" type="email" autocomplete="username" required></label>
+        <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary" type="submit">Đăng nhập</button>
+        <p id="login-status" class="admin-status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="admin-toolbar"><div><strong id="admin-identity"></strong><span id="admin-role"></span></div><button id="logout-button" class="button button-outline" type="button">Đăng xuất</button></div>
+      <nav class="admin-tabs" aria-label="Quản lý nội dung">
+        <button class="admin-tab is-active" data-tab="books" type="button">Danh mục sách</button>
+        <button class="admin-tab" data-tab="posts" type="button">Bài viết</button>
+        <button class="admin-tab" data-tab="videos" type="button">Video</button>
+      </nav>
+      <section class="admin-panel">
+        <div class="admin-panel-heading"><div><h2 id="editor-title">Danh mục sách</h2><p>Thay đổi được lưu trực tiếp vào cơ sở dữ liệu.</p></div><button id="new-record" class="button button-primary" type="button">+ Thêm mới</button></div>
+        <form id="record-form" class="admin-form admin-record-form" hidden></form>
+        <p id="record-status" class="admin-status" aria-live="polite"></p>
+        <div id="record-list" class="admin-record-list"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
