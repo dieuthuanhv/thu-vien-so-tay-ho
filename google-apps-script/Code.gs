@@ -76,7 +76,12 @@ function safeHttpUrl_(value) {
   return /^https?:\/\//i.test(valueText) ? valueText : "";
 }
 function safeImageUrl_(value) {
-  const url = safeHttpUrl_(value);
-  if (!url || /th-hungvuong-danang\.violet\.vn/i.test(url)) return "";
-  return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) ? url : "";
+  const raw = String(value || "").trim();
+  if (!raw || /th-hungvuong-danang\.violet\.vn/i.test(raw)) return "";
+  if (/^https?:\/\//i.test(raw)) {
+    return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(raw) ? raw : "";
+  }
+  // Cho phép ảnh nội bộ của website, ví dụ images/ten-anh.png.
+  if (/^(images|assets)\/[A-Za-z0-9._/-]+\.(png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes("..")) return raw;
+  return "";
 }
